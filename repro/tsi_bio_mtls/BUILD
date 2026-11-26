@@ -41,3 +41,23 @@ cc_binary(
         "@com_google_absl//absl/strings:str_format",
     ],
 )
+
+cc_binary(
+    name = "word_count_cpp_client",
+    srcs = ["cpp_client/client.cc"],
+    data = [
+        "certs/ca.crt",
+        "certs/client.crt",
+        "certs/client.key",
+    ],
+    deps = [
+        ":word_count_cc_grpc",
+        "//:grpc++",
+        "@com_google_absl//absl/flags:flag",
+        "@com_google_absl//absl/flags:parse",
+        "@com_google_absl//absl/log",
+        "@com_google_absl//absl/log:globals",
+        "@com_google_absl//absl/log:initialize",
+        "@com_google_absl//absl/strings:str_format",
+    ],
+)
