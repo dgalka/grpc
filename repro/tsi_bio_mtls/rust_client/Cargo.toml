@@ -1,0 +1,19 @@
+[package]
+name = "word_count_client"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+hyper-util = { version = "0.1", features = ["tokio"] }
+prost = "0.14.6"
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "logging"] }
+rustls-pki-types = "1.16.0"
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "net", "time", "io-util"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "logging"] }
+tonic = { version = "0.14.9", features = ["channel", "tls-ring"] }
+tonic-prost = "0.14.9"
+tower = "0.5.3"
+
+[build-dependencies]
+protoc-bin-vendored = "3.3.0"
+tonic-prost-build = "0.14.9"

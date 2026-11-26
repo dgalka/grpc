@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package wordcount;
+
+service WordCountService {
+  rpc CountWords(WordCountRequest) returns (WordCountReply);
+}
+
+message WordCountRequest {
+  string text = 1;
+}
+
+message WordCountReply {
+  uint64 word_count = 1;
+  uint64 byte_length = 2;
+}
