@@ -81,7 +81,7 @@ sequenceDiagram
     rect rgb(255, 235, 235)
         Note over SH,BIO: Bug inside ssl_handshaker_next_impl() while-loop
         SH->>BIO: Iter 1: BIO_write(first 17 KiB) -> 17,408 B written
-        SH->>BIO: SSL_do_handshake() consumes ~900 B ClientFinished;<br/>SSL_is_init_finished() == true! (~16.5 KiB H2 DATA left in BIO)
+        SH->>BIO: SSL_do_handshake() consumes ~900 B ClientFinished<br/>SSL_is_init_finished() == true! (~16.5 KiB H2 DATA left in BIO)
         Note over SH: Loop does NOT check ssl_handshaker_get_result() != IN_PROGRESS!
         SH->>BIO: Iter 2: BIO_write(next chunk) -> fills remaining ~900 B of BIO
         SH->>BIO: SSL_do_handshake() -> already finished, returns TSI_OK without draining BIO
@@ -194,3 +194,30 @@ runs both clients against the **same** server instance:
    - Phase 3 (deterministic TLS 1.3-only `rustls` pipelined sweep, single request per size):
      - `64 B`, `1 KiB`, `8 KiB`, `14 KiB`: OK
      - `20 KiB`, `32 KiB`, `64 KiB`: fails deterministically with `Could not write to memory BIO.` on the server
+
+---
+
+## Invoking the Server Manually with `grpc_cli`
+
+Start the server standalone from the repository root:
+
+```bash
+bazel build //repro/tsi_bio_mtls:word_count_server
+./bazel-bin/repro/tsi_bio_mtls/word_count_server \
+  --port=50051 \
+  --certs_dir=repro/tsi_bio_mtls/certs
+```
+
+Then invoke `wordcount.WordCountService.CountWords` with `grpc_cli` using the self-signed CA and mTLS client cert/key:
+
+```bash
+GRPC_DEFAULT_SSL_ROOTS_FILE_PATH=repro/tsi_bio_mtls/certs/ca.crt \
+grpc_cli call 127.0.0.1:50051 wordcount.WordCountService.CountWords 'text: "hello world from grpc_cli"' \
+  --proto_path=repro/tsi_bio_mtls/proto \
+  --protofiles=word_count.proto \
+  --noremotedb \
+  --channel_creds_type=ssl \
+  --ssl_client_cert=repro/tsi_bio_mtls/certs/client.crt \
+  --ssl_client_key=repro/tsi_bio_mtls/certs/client.key \
+  --ssl_target=localhost
+```
