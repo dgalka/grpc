@@ -197,6 +197,32 @@ runs both clients against the **same** server instance:
 
 ---
 
+## Verifying with `grpc/grpc-rust#3079` (`initial_max_send_streams(0)`)
+
+To verify the Rust client-side fix from
+[grpc/grpc-rust#3079](https://github.com/grpc/grpc-rust/pull/3079) against the
+unpatched C++ server without modifying this repository:
+
+```bash
+./repro/tsi_bio_mtls/run_repro_with_grpc_rust_pr3079.sh
+```
+
+The script fetches `refs/pull/3079/head` from `grpc/grpc-rust` into a temporary
+directory, patches `tonic` via `[patch.crates-io]` on a temporary copy of
+`rust_client/`, and runs all three clients against the same unpatched C++ server:
+
+1. **Step 1 — Alternative C++ client (control):** 0 BIO errors.
+2. **Step 2 — Baseline Rust client (released `tonic 0.14.9`):** reproduces
+   `Could not write to memory BIO.` errors.
+3. **Step 3 — Patched Rust client (`grpc/grpc-rust#3079`):** 0 BIO errors across
+   all reused, 24-way concurrent fresh-connection bursts (`1–64 KiB`), and
+   deterministic coalesced sweeps (`64 B–64 KiB`).
+
+Set `GRPC_RUST_LOCAL_DIR=/path/to/grpc-rust` to test a local checkout instead of
+fetching from GitHub.
+
+---
+
 ## Invoking the Server Manually with `grpc_cli`
 
 Start the server standalone from the repository root:
